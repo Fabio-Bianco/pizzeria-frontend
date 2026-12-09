@@ -14,5 +14,28 @@ export default defineConfig(({ mode }) => {
         '/storage': { target, changeOrigin: true },
       },
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks: (id: string) => {
+            const match = /node_modules\/(?<pkg>@[^/]+\/[^/]+|[^/]+)/.exec(id);
+            if (match?.groups?.pkg === undefined) {
+              return undefined;
+            }
+            const pkg = match.groups.pkg;
+            if (pkg.startsWith('@mantine/')) {
+              return 'vendor-mantine';
+            }
+            if (pkg.startsWith('@tanstack/') || pkg === 'zod') {
+              return 'vendor-data';
+            }
+            if (pkg === 'react' || pkg === 'react-dom' || pkg.startsWith('react-router') || pkg === 'scheduler') {
+              return 'vendor-react';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
   };
 });
